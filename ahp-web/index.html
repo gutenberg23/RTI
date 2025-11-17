@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AHP RTI – Ambientes, Infraestrutura e Manutenção</title>
+    <style>
+      :root { --bg:#0f172a; --panel:#111827; --accent:#22c55e; --muted:#94a3b8; --text:#e5e7eb; }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial; background: var(--bg); color: var(--text); }
+      header { padding: 16px; border-bottom: 1px solid #1f2937; display:flex; align-items:center; gap:12px; }
+      header h1 { font-size: 18px; margin: 0; }
+      header .actions { margin-left:auto; display:flex; gap:8px; }
+      main { display:grid; grid-template-columns: 320px 1fr; gap:16px; padding:16px; }
+      .panel { background: var(--panel); border: 1px solid #1f2937; border-radius: 8px; padding: 12px; }
+      .panel h2 { font-size: 14px; margin: 0 0 8px; color: var(--muted); }
+      .list { display:flex; flex-direction: column; gap:6px; }
+      .list-item { display:flex; gap:8px; align-items:center; }
+      input, select, button, textarea { font: inherit; }
+      input[type="text"]{ width:100%; padding:6px 8px; border-radius:6px; border:1px solid #374151; background:#0b1220; color:var(--text); }
+      button { background:#1f2937; color:var(--text); border:1px solid #374151; padding:6px 10px; border-radius:6px; cursor:pointer; }
+      button.primary { background: var(--accent); color:#052e12; border-color:#16a34a; }
+      .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+      .tab { padding:6px 10px; border-radius:6px; border:1px solid #374151; cursor:pointer; }
+      .tab.active { background:#0b1220; }
+      .grid { border-collapse: collapse; width: 100%; }
+      .grid th, .grid td { border:1px solid #374151; padding:4px; text-align:center; }
+      .grid th { background:#0b1220; color:var(--muted); position:sticky; top:0; }
+      .grid input { width:80px; text-align:center; }
+      .metrics { display:flex; gap:16px; flex-wrap:wrap; margin-top:8px; }
+      .metric { background:#0b1220; border:1px solid #374151; border-radius:6px; padding:6px 8px; }
+      .rank { margin-top:12px; }
+      .rank-item { display:flex; justify-content:space-between; border-bottom:1px dashed #374151; padding:4px 0; }
+      .muted { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>AHP RTI</h1>
+      <div class="actions">
+        <button id="import-json">Importar JSON</button>
+        <button id="export-json">Exportar JSON</button>
+        <button id="reset">Reset</button>
+      </div>
+    </header>
+    <main>
+      <section class="panel">
+        <h2>Configuração</h2>
+        <div class="tabs" id="entity-tabs"></div>
+        <div id="entity-panel">
+          <h3 class="muted">Ambientes</h3>
+          <div class="list" id="entity-list"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input type="text" id="new-entity-name" placeholder="Nome" />
+            <button id="add-entity">Adicionar</button>
+          </div>
+          <hr style="border-color:#1f2937; margin:12px 0;" />
+          <h3 class="muted">Critérios</h3>
+          <div class="list" id="criteria-list"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input type="text" id="new-criterion-name" placeholder="Nome do critério" />
+            <button id="add-criterion">Adicionar</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Matriz de Comparações</h2>
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+          <label class="muted">Conjunto:</label>
+          <select id="matrix-target"></select>
+          <label class="muted">Critério:</label>
+          <select id="matrix-criterion"></select>
+          <button id="rebuild-matrix">Atualizar</button>
+        </div>
+        <div class="muted" style="margin-bottom:8px;">Preencha a escala 1–9. A reciprocity é aplicada automaticamente.</div>
+        <div id="matrix-container"></div>
+        <div class="metrics">
+          <div class="metric">CR: <span id="cr-value">–</span></div>
+          <div class="metric">Método: <select id="method"><option value="geomean">Média geométrica</option><option value="eigen">Autovetor (aprox)</option></select></div>
+        </div>
+        <div class="rank" id="rank-container"></div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
