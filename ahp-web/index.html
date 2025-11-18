@@ -32,6 +32,73 @@
       .rank { margin-top:12px; }
       .rank-item { display:flex; justify-content:space-between; border-bottom:1px dashed #374151; padding:4px 0; }
       .muted { color: var(--muted); }
+      
+      /* Estilos para o seletor de frações */
+      .fraction-input {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+        min-width: 60px;
+      }
+      
+      .fraction-display {
+        display: block;
+        text-align: center;
+        padding: 4px;
+        border: 1px solid #374151;
+        border-radius: 4px;
+        background: #0b1220;
+      }
+      
+      .fraction-display:hover {
+        background: #1f2937;
+      }
+      
+      .numerator, .denominator {
+        display: block;
+        text-align: center;
+        font-size: 12px;
+        line-height: 1.2;
+      }
+      
+      .fraction-bar {
+        border-top: 1px solid var(--muted);
+        margin: 2px auto;
+        width: 20px;
+      }
+      
+      .fraction-selectors {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background: var(--panel);
+        border: 1px solid #374151;
+        border-radius: 4px;
+        padding: 8px;
+        z-index: 1000;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+      }
+      
+      .numerator-select, .denominator-select {
+        width: 45px;
+        padding: 4px;
+        border: 1px solid #374151;
+        border-radius: 3px;
+        background: #0b1220;
+        color: var(--text);
+        font-size: 12px;
+      }
+      
+      .grid td {
+        position: relative;
+        min-width: 80px;
+        height: 60px;
+        vertical-align: middle;
+      }
     </style>
   </head>
   <body>
@@ -39,6 +106,7 @@
       <h1>AHP RTI</h1>
       <div class="actions">
         <button id="import-json">Importar JSON</button>
+        <button id="import-csv">Importar CSV</button>
         <button id="export-json">Exportar JSON</button>
         <button id="reset">Reset</button>
       </div>

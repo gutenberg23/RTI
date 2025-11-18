@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste AHP - Verificação de Cálculos</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .resultado { margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .correto { background-color: #d4edda; border-color: #28a745; }
+        .diferente { background-color: #f8d7da; border-color: #dc3545; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f8f9fa; font-weight: bold; }
+        .btn { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .btn:hover { background: #0056b3; }
+        .metodo-info { background: #e3f2fd; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .comparacao-total { font-size: 18px; font-weight: bold; margin: 20px 0; padding: 15px; border-radius: 4px; }
+        .sucesso { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alerta { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Teste de Verificação - AHP</h1>
+        <p>Esta página verifica se os cálculos do AHP estão corretos comparando com os resultados da planilha Excel.</p>
+        
+        <div class="metodo-info">
+            <h3>📊 Método de Cálculo</h3>
+            <p><strong>Método atual:</strong> <span id="metodo-atual">-</span></p>
+            <p><strong>Status:</strong> <span id="status-calculo">Aguardando verificação...</span></p>
+        </div>
+
+        <div style="text-align: center; margin: 20px 0;">
+            <button class="btn" onclick="carregarDados()">📂 Carregar Dados do LocalStorage</button>
+            <button class="btn" onclick="verificarCalculos()">🧮 Verificar Cálculos</button>
+            <button class="btn" onclick="trocarMetodo()">🔄 Trocar Método (Geomean/Eigen)</button>
+        </div>
+
+        <div id="resultado-comparacao"></div>
+    </div>
+
+    <script type="module">
+        // Importar as funções AHP
+        import { computeWeightsGeomean, computeWeightsEigen, consistencyRatio } from './src/ahp.js';
+        
+        // Resultados esperados do Excel (método Geomean)
+        const resultadosExcel = [
+            ['TELHADO', 0.1400],
+            ['ELÉTRICA', 0.1170],
+            ['MURO', 0.1133],
+            ['ENCANAMENTO E CONEXÕES DE GÁS', 0.1040],
+            ['CERCA', 0.0728],
+            ['SALA DE AULA', 0.0578],
+            ['FACHADA', 0.0550],
+            ['COZINHA', 0.0402],
+            ['BANHEIRO E VESTIÁRIO', 0.0301],
+            ['REFEITÓRIO', 0.0246],
+            ['ÁREA DE CIRCULAÇÃO', 0.0228],
+            ['SALA DE LEITURA', 0.0223],
+            ['LABORATÓRIO DE CIÊNCIAS DA NATUREZA', 0.0212],
+            ['PÁTIO', 0.0194],
+            ['DIREÇÃO', 0.0192],
+            ['SECRETARIA', 0.0186],
+            ['COORDENAÇÃO', 0.0169],
+            ['SALA DE PROFESSORES', 0.0168],
+            ['LABORATÓRIO DE INFORMÁTICA', 0.0155],
+            ['DESPENSA', 0.0124],
+            ['QUADRA', 0.0119],
+            ['SALA DE VIDEO', 0.0116],
+            ['SALA DO GRÊMIO', 0.0110],
+            ['AUDITÓRIO', 0.0091],
+            ['SALA DE RECURSO', 0.0089],
+            ['ALMOXARIFADO', 0.0077]
+        ];
+
+        let estadoAtual = null;
+
+        window.carregarDados = function() {
+            try {
+                const dadosSalvos = localStorage.getItem('ahp-state');
+                if (dadosSalvos) {
+                    estadoAtual = JSON.parse(dadosSalvos);
+                    console.log('✅ Dados carregados:', estadoAtual);
+                    document.getElementById('metodo-atual').textContent = estadoAtual.method || 'Não definido';
+                    document.getElementById('status-calculo').textContent = 'Dados carregados com sucesso!';
+                    alert('✅ Dados carregados do LocalStorage!');
+                } else {
+                    alert('⚠️ Nenhum dado encontrado no LocalStorage. Use a aplicação principal primeiro.');
+                }
+            } catch (error) {
+                alert('❌ Erro ao carregar dados: ' + error.message);
+            }
+        };
+
+        window.trocarMetodo = function() {
+            if (!estadoAtual) {
+                alert('⚠️ Primeiro carregue os dados!');
+                return;
+            }
+            
+            // Alternar entre geomean e eigen
+            estadoAtual.method = estadoAtual.method === 'geomean' ? 'eigen' : 'geomean';
+            localStorage.setItem('ahp-state', JSON.stringify(estadoAtual));
+            document.getElementById('metodo-atual').textContent = estadoAtual.method;
+            alert(`🔄 Método alterado para: ${estadoAtual.method}`);
+        };
+
+        window.verificarCalculos = function() {
+            if (!estadoAtual) {
+                alert('⚠️ Primeiro carregue os dados!');
+                return;
+            }
+
+            try {
+                const matriz = estadoAtual.matrices.ambientes.c1;
+                const nomes = estadoAtual.sets.find(s => s.key === 'ambientes').items;
+                const metodo = estadoAtual.method;
+
+                console.log('🔍 Verificando cálculos...');
+                console.log('📊 Método:', metodo);
+                console.log('📋 Número de itens:', nomes.length);
+
+                // Calcular pesos com o método atual
+                let pesos;
+                if (metodo === 'geomean') {
+                    pesos = computeWeightsGeomean(matriz);
+                } else {
+                    pesos = computeWeightsEigen(matriz);
+                }
+
+                // Criar ranking
+                const ranking = nomes.map((nome, i) => ({
+                    nome,
+                    peso: pesos[i]
+                })).sort((a, b) => b.peso - a.peso);
+
+                // Comparar com Excel
+                let totalDiferenca = 0;
+                let diferencasSignificativas = 0;
+                
+                const divComparacao = document.getElementById('resultado-comparacao');
+                divComparacao.innerHTML = `
+                    <h3>📊 Resultados do Aplicativo Web (${metodo})</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                `;
+
+                // Coluna 1: Resultados do aplicativo
+                divComparacao.innerHTML += `
+                    <div>
+                        <h4>🖥️ Resultados Atuais (${metodo})</h4>
+                `;
+                ranking.forEach((item, i) => {
+                    divComparacao.innerHTML += `
+                        <div class="resultado">
+                            ${i + 1}. ${item.nome}: <strong>${item.peso.toFixed(4)}</strong>
+                        </div>
+                    `;
+                });
+                divComparacao.innerHTML += `</div>`;
+
+                // Coluna 2: Comparação com Excel
+                divComparacao.innerHTML += `
+                    <div>
+                        <h4>📊 Comparação com Excel (Geomean)</h4>
+                `;
+                
+                resultadosExcel.forEach(([nomeExcel, pesoExcel]) => {
+                    const itemAtual = ranking.find(item => item.nome === nomeExcel);
+                    if (itemAtual) {
+                        const diferenca = Math.abs(itemAtual.peso - pesoExcel);
+                        totalDiferenca += diferenca;
+                        if (diferenca > 0.0001) diferencasSignificativas++;
+                        
+                        const classe = diferenca < 0.0001 ? 'correto' : 'diferente';
+                        const status = diferenca < 0.0001 ? '✅' : '⚠️';
+                        
+                        divComparacao.innerHTML += `
+                            <div class="resultado ${classe}">
+                                ${status} ${nomeExcel}:<br>
+                                <small>Excel: ${pesoExcel.toFixed(4)} | Atual: ${itemAtual.peso.toFixed(4)}</small><br>
+                                <small>Diferença: ${diferenca.toFixed(6)}</small>
+                            </div>
+                        `;
+                    }
+                });
+                
+                divComparacao.innerHTML += `</div></div>`;
+
+                // Resumo final
+                const mediaDiferenca = totalDiferenca / resultadosExcel.length;
+                let classeResumo, mensagemResumo, statusTexto;
+                
+                if (metodo === 'geomean' && mediaDiferenca < 0.0001) {
+                    classeResumo = 'sucesso';
+                    mensagemResumo = '✅ Os cálculos estão CORRETOS e iguais ao Excel!';
+                    statusTexto = 'Perfeito! O método Geomean está produzindo resultados idênticos à planilha Excel.';
+                } else if (metodo === 'eigen') {
+                    classeResumo = 'alerta';
+                    mensagemResumo = '⚠️ Você está usando o método Eigen, não Geomean!';
+                    statusTexto = 'O método Eigen produz resultados ligeiramente diferentes. Troque para Geomean para ter os mesmos resultados do Excel.';
+                } else {
+                    classeResumo = 'alerta';
+                    mensagemResumo = '⚠️ Há diferenças nos cálculos!';
+                    statusTexto = `Diferença média: ${mediaDiferenca.toFixed(6)}. Verifique se os dados estão corretos.`;
+                }
+
+                divComparacao.innerHTML += `
+                    <div class="comparacao-total ${classeResumo}">
+                        ${mensagemResumo}<br>
+                        <small>${statusTexto}</small><br>
+                        <small>Diferença total: ${totalDiferenca.toFixed(6)} | Média: ${mediaDiferenca.toFixed(6)}</small>
+                    </div>
+                `;
+
+                document.getElementById('status-calculo').textContent = 
+                    `Verificação concluída: ${diferencasSignificativas} diferenças significativas encontradas`;
+
+            } catch (error) {
+                alert('❌ Erro ao verificar cálculos: ' + error.message);
+                console.error('Erro:', error);
+            }
+        };
+
+        // Atualizar método atual na interface
+        document.getElementById('metodo-atual').textContent = 
+            localStorage.getItem('ahp-state') ? 
+            JSON.parse(localStorage.getItem('ahp-state')).method || 'Não definido' : 
+            'Não definido';
+    </script>
+</body>
+</html>

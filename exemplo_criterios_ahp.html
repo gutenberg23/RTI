@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exemplo de Critérios AHP - AHP_2018_ENVIO_180906.xlsx</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: white; 
+            border-radius: 15px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { margin: 0; font-size: 2.5em; }
+        .header p { margin: 10px 0 0 0; opacity: 0.9; font-size: 1.2em; }
+        .content { padding: 40px; }
+        .section { 
+            margin: 30px 0; 
+            padding: 25px; 
+            border-radius: 10px; 
+            background: #f8f9fa; 
+            border-left: 5px solid #3498db;
+        }
+        .section h2 { 
+            color: #2c3e50; 
+            margin-top: 0; 
+            font-size: 1.8em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .exemplo-box {
+            background: white;
+            border: 2px solid #e74c3c;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.1);
+        }
+        .exemplo-box h3 {
+            color: #e74c3c;
+            margin-top: 0;
+            font-size: 1.4em;
+        }
+        .matriz-exemplo {
+            display: grid;
+            grid-template-columns: auto 1fr 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+            font-family: monospace;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .matriz-header {
+            background: #34495e;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+        .matriz-cell {
+            background: #ecf0f1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+            border: 1px solid #bdc3c7;
+        }
+        .matriz-cell.highlight {
+            background: #e74c3c;
+            color: white;
+            font-weight: bold;
+        }
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .ranking-table th {
+            background: #34495e;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+        .ranking-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .ranking-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        .ranking-table tr:hover {
+            background: #e8f4f8;
+        }
+        .conclusao {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .conclusao h2 {
+            color: white;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+        }
+        .fracao {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 5px;
+            font-weight: bold;
+        }
+        .fracao .numerador { border-bottom: 1px solid #333; padding: 0 5px; }
+        .fracao .denominador { padding: 0 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏫 AHP - Análise de Ambientes Escolares</h1>
+            <p>Exemplo de Aplicação: AHP_2018_ENVIO_180906.xlsx</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2>🎯 Objetivo do AHP</h2>
+                <p>
+                    O Analytic Hierarchy Process (AHP) está sendo utilizado para determinar a <strong>importância relativa 
+                    dos ambientes escolares</strong>. Isso ajuda na <strong>priorização de recursos, manutenção e investimentos</strong> 
+                    educacionais.
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>🏢 Ambientes Avaliados</h2>
+                <p>
+                    Foram identificados <strong>26 ambientes diferentes</strong> na escola, desde salas de aula até 
+                    infraestrutura externa. Cada ambiente é comparado com todos os outros para determinar sua importância relativa.
+                </p>
+                
+                <h3>Exemplos de Ambientes:</h3>
+                <ul>
+                    <li><strong>Infraestrutura Crítica:</strong> Telhado, Elétrica, Encanamento</li>
+                    <li><strong>Espaços Educacionais:</strong> Salas de Aula, Laboratórios, Auditório</li>
+                    <li><strong>Ambientes Complementares:</strong> Cozinha, Refeitório, Banheiros</li>
+                    <li><strong>Áreas Externas:</strong> Pátio, Quadra, Muro, Cerca</li>
+                </ul>
+            </div>
+
+            <div class="exemplo-box">
+                <h3>🔍 Exemplo Concreto de Comparação</h3>
+                <p>
+                    Veja como funciona a comparação pareada entre alguns ambientes-chave:
+                </p>
+                
+                <div class="matriz-exemplo">
+                    <div class="matriz-header"></div>
+                    <div class="matriz-header">TELHADO</div>
+                    <div class="matriz-header">ELÉTRICA</div>
+                    <div class="matriz-header">COZINHA</div>
+                    
+                    <div class="matriz-header">TELHADO</div>
+                    <div class="matriz-cell">1</div>
+                    <div class="matriz-cell highlight">2</div>
+                    <div class="matriz-cell highlight">9</div>
+                    
+                    <div class="matriz-header">ELÉTRICA</div>
+                    <div class="matriz-cell">0.5</div>
+                    <div class="matriz-cell">1</div>
+                    <div class="matriz-cell highlight">6</div>
+                    
+                    <div class="matriz-header">COZINHA</div>
+                    <div class="matriz-cell">0.11</div>
+                    <div class="matriz-cell">0.17</div>
+                    <div class="matriz-cell">1</div>
+                </div>
+                
+                <p><strong>Interpretação:</strong></p>
+                <ul>
+                    <li>➤ <strong>Telhado vs Elétrica:</strong> O telhado é <strong>2 vezes mais importante</strong> que a elétrica</li>
+                    <li>➤ <strong>Telhado vs Cozinha:</strong> O telhado é <strong>9 vezes mais importante</strong> que a cozinha</li>
+                    <li>➤ <strong>Elétrica vs Cozinha:</strong> A elétrica é <strong>6 vezes mais importante</strong> que a cozinha</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>📊 Critério de Avaliação</h2>
+                <p>
+                    Neste caso, está sendo utilizado apenas <strong>1 critério</strong> (Critério 1), que representa 
+                    a <strong>importância geral</strong> de cada ambiente. Em aplicações mais complexas, poderiam ser 
+                    utilizados múltiplos critérios como:
+                </p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                    <div style="background: white; padding: 20px; border-radius: 8px; border: 2px solid #3498db;">
+                        <h4 style="color: #3498db; margin-top: 0;">🎯 Critérios Únicos (Atual)</h4>
+                        <ul>
+                            <li>✅ <strong>Importância Geral</strong></li>
+                            <li>✅ Simplicidade na decisão</li>
+                            <li>✅ Fácil de entender</li>
+                            <li>✅ Menos subjetivo</li>
+                        </ul>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 8px; border: 2px solid #e74c3c;">
+                        <h4 style="color: #e74c3c; margin-top: 0;">📋 Múltiplos Critérios (Possível)</h4>
+                        <ul>
+                            <li>🔧 Frequência de uso</li>
+                            <li>💰 Custo de manutenção</li>
+                            <li>⚠️ Impacto na segurança</li>
+                            <li>👥 Número de usuários</li>
+                            <li>⏰ Urgência de reparos</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🏆 Resultados Finais - Ranking de Prioridades</h2>
+                <p>
+                    Após aplicar o AHP com o método <strong>Geomean</strong>, obtemos o seguinte ranking de 
+                    importância dos ambientes:
+                </p>
+                
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Ambiente</th>
+                            <th>Peso (Importância)</th>
+                            <th>Interpretação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1º</strong></td>
+                            <td><strong>TELHADO</strong></td>
+                            <td><strong>0.1400 (14.0%)</strong></td>
+                            <td>🔴 <strong>CRÍTICO</strong> - Protege toda a estrutura</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2º</strong></td>
+                            <td><strong>ELÉTRICA</strong></td>
+                            <td><strong>0.1170 (11.7%)</strong></td>
+                            <td>⚡ Essencial para funcionamento</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3º</strong></td>
+                            <td><strong>MURO</strong></td>
+                            <td><strong>0.1133 (11.3%)</strong></td>
+                            <td>🛡️ Segurança e delimitação</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4º</strong></td>
+                            <td><strong>ENCANAMENTO</strong></td>
+                            <td><strong>0.1040 (10.4%)</strong></td>
+                            <td>💧 Infraestrutura vital</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5º</strong></td>
+                            <td><strong>CERCA</strong></td>
+                            <td><strong>0.0728 (7.3%)</strong></td>
+                            <td>🚪 Segurança perimetral</td>
+                        </tr>
+                        <tr>
+                            <td>6º</td>
+                            <td>SALA DE AULA</td>
+                            <td>0.0578 (5.8%)</td>
+                            <td>📚 Espaço principal de ensino</td>
+                        </tr>
+                        <tr>
+                            <td>7º</td>
+                            <td>FACHADA</td>
+                            <td>0.0550 (5.5%)</td>
+                            <td>🏢 Imagem e proteção</td>
+                        </tr>
+                        <tr>
+                            <td>8º</td>
+                            <td>COZINHA</td>
+                            <td>0.0402 (4.0%)</td>
+                            <td>🍳 Apoio alimentar</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="exemplo-box">
+                <h3>🧮 Exemplo de Frações na Interface</h3>
+                <p>
+                    Agora com o novo seletor de frações, as comparações podem ser feitas com precisão usando 
+                    frações como:
+                </p>
+                <div style="text-align: center; margin: 20px 0;">
+                    <div class="fracao">
+                        <div class="numerador">2</div>
+                        <div class="denominador">5</div>
+                    </div>
+                    <span style="margin: 0 10px;">ou</span>
+                    <div class="fracao">
+                        <div class="numerador">7</div>
+                        <div class="denominador">3</div>
+                    </div>
+                    <span style="margin: 0 10px;">ou</span>
+                    <div class="fracao">
+                        <div class="numerador">1</div>
+                        <div class="denominador">9</div>
+                    </div>
+                </div>
+                <p>
+                    Isso permite comparações mais precisas e flexíveis do que apenas números inteiros de 1-9!
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>💡 Aplicações Práticas dos Resultados</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                    <div style="background: #e8f5e8; padding: 20px; border-radius: 8px; border-left: 4px solid #27ae60;">
+                        <h4 style="color: #27ae60;">💰 Orçamento</h4>
+                        <p>Alocar mais recursos para os ambientes mais importantes</p>
+                    </div>
+                    <div style="background: #fff3cd; padding: 20px; border-radius: 8px; border-left: 4px solid #ffc107;">
+                        <h4 style="color: #856404;">🔧 Manutenção</h4>
+                        <p>Priorizar manutenção dos ambientes top do ranking</p>
+                    </div>
+                    <div style="background: #f8d7da; padding: 20px; border-radius: 8px; border-left: 4px solid #dc3545;">
+                        <h4 style="color: #721c24;">⚠️ Investimentos</h4>
+                        <p>Decidir onde investir primeiro baseado na importância</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="conclusao">
+                <h2>✅ Conclusão</h2>
+                <p>
+                    A planilha <strong>AHP_2018_ENVIO_180906.xlsx</strong> demonstra uma aplicação real e bem-sucedida 
+                    do AHP para <strong>priorização de ambientes escolares</strong>. O método identificou que 
+                    <strong>infraestrutura crítica (telhado, elétrica, muro)</strong> deve receber prioridade máxima, 
+                    seguida por <strong>espaços educacionais</strong> e <strong>áreas de apoio</strong>.
+                </p>
+                <p>
+                    A aplicação web está <strong>reproduzindo exatamente</strong> essa metodologia, com a vantagem 
+                    adicional do <strong>seletor de frações</strong> para comparações mais precisas!
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

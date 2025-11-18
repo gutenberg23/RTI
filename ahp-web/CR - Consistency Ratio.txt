@@ -1,0 +1,32 @@
+Significado do CR
+
+- O CR (Consistency Ratio) mede a consistência lógica dos seus julgamentos na matriz de comparação.
+- Interpretação prática: CR ≤ 0,10 indica julgamentos suficientemente consistentes; CR > 0,10 sugere inconsistência que vale a pena revisar.
+- Um CR alto geralmente vem de comparações conflitantes (ex.: A ≻ B, B ≻ C, mas C ≻ A com intensidades fortes).
+- Revisar valores muito extremos, manter reciprocidade correta e checar ciclos ajuda a reduzir o CR .
+Como é calculado
+
+- Parte de uma matriz de comparações A (NxN) e de um vetor de pesos w (normalizado), calculado por geomean ou eigen :
+  - w por Geomean: média geométrica das linhas, normalizada.
+  - w por Eigen: autovetor principal aproximado via iterações, normalizado.
+- Multiplica a matriz pelos pesos: Aw = A * w .
+- Calcula a média dos quocientes componente a componente para estimar o autovalor máximo:
+  - λ_max = (1/n) * Σ_i (Aw[i] / w[i]) .
+- Calcula o Índice de Consistência:
+  - CI = (λ_max - n) / (n - 1) .
+- Seleciona o Índice Aleatório ( RI ) conforme o tamanho n :
+  - n=1→0 , n=2→0 , n=3→0.58 , n=4→0.90 , n=5→1.12 , n=6→1.24 , n=7→1.32 , n=8→1.41 , n=9→1.45 , n=10→1.49 (para n>10 , usa 1.49 como aproximação).
+- Calcula o CR :
+  - CR = CI / RI (se RI=0 , então CR=0 ).
+- No app, isso está implementado exatamente assim e exibido como valor decimal em CR .
+Exemplo rápido
+
+- Suponha n=3 e que o cálculo resulte em λ_max = 3.12 :
+  - CI = (3.12 - 3) / (3 - 1) = 0.06 .
+  - RI(3) = 0.58 .
+  - CR = 0.06 / 0.58 ≈ 0.103 → um pouco acima de 0.10 , vale revisar julgamentos.
+Notas na sua aplicação
+
+- Você pode escolher o método de pesos ( geomean ou eigen ) no seletor “Método”; o CR usa o w do método selecionado.
+- Se CR estiver alto, ajuste comparações que destoam (especialmente as muito extremas) e verifique se as frações refletem a preferência real.
+- Para matrizes muito grandes ( n > 10 ), o RI usa 1.49 como aproximação, o que é comum quando não há tabela específica disponível.

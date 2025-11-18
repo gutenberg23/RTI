@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teste AHP - Verificação de Cálculos</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .resultado { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .correto { background-color: #d4edda; border-color: #c3e6cb; }
+        .diferente { background-color: #f8d7da; border-color: #f5c6cb; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Teste de Verificação - AHP</h1>
+        <p>Esta página verifica se os cálculos do AHP estão corretos.</p>
+        
+        <h2>Resultados Esperados (Excel)</h2>
+        <table id="tabela-esperada">
+            <thead>
+                <tr>
+                    <th>Posição</th>
+                    <th>Ambiente</th>
+                    <th>Peso</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <h2>Resultados Atuais (Aplicação Web)</h2>
+        <div id="resultados-atuais"></div>
+
+        <h2>Comparação</h2>
+        <div id="comparacao"></div>
+
+        <button onclick="carregarDados()">Carregar Dados do LocalStorage</button>
+        <button onclick="verificarCalculos()">Verificar Cálculos</button>
+    </div>
+
+    <script type="module">
+        // Importar as funções AHP
+        import { computeWeightsGeomean, computeWeightsEigen, consistencyRatio } from './ahp-web/src/ahp.js';
+        
+        // Resultados esperados do Excel
+        const resultadosExcel = [
+            ['TELHADO', 0.1400],
+            ['ELÉTRICA', 0.1170],
+            ['MURO', 0.1133],
+            ['ENCANAMENTO E CONEXÕES DE GÁS', 0.1040],
+            ['CERCA', 0.0728],
+            ['SALA DE AULA', 0.0578],
+            ['FACHADA', 0.0550],
+            ['COZINHA', 0.0402],
+            ['BANHEIRO E VESTIÁRIO', 0.0301],
+            ['REFEITÓRIO', 0.0246],
+            ['ÁREA DE CIRCULAÇÃO', 0.0228],
+            ['SALA DE LEITURA', 0.0223],
+            ['LABORATÓRIO DE CIÊNCIAS DA NATUREZA', 0.0212],
+            ['PÁTIO', 0.0194],
+            ['DIREÇÃO', 0.0192],
+            ['SECRETARIA', 0.0186],
+            ['COORDENAÇÃO', 0.0169],
+            ['SALA DE PROFESSORES', 0.0168],
+            ['LABORATÓRIO DE INFORMÁTICA', 0.0155],
+            ['DESPENSA', 0.0124],
+            ['QUADRA', 0.0119],
+            ['SALA DE VIDEO', 0.0116],
+            ['SALA DO GRÊMIO', 0.0110],
+            ['AUDITÓRIO', 0.0091],
+            ['SALA DE RECURSO', 0.0089],
+            ['ALMOXARIFADO', 0.0077]
+        ];
+
+        let estadoAtual = null;
+
+        window.carregarDados = function() {
+            const dadosSalvos = localStorage.getItem('ahp-state');
+            if (dadosSalvos) {
+                estadoAtual = JSON.parse(dadosSalvos);
+                console.log('Dados carregados:', estadoAtual);
+                alert('Dados carregados do LocalStorage!');
+            } else {
+                alert('Nenhum dado encontrado no LocalStorage');
+            }
+        };
+
+        window.verificarCalculos = function() {
+            if (!estadoAtual) {
+                alert('Primeiro carregue os dados!');
+                return;
+            }
+
+            const matriz = estadoAtual.matrices.ambientes.c1;
+            const nomes = estadoAtual.sets.find(s => s.key === 'ambientes').items;
+            const metodo = estadoAtual.method;
+
+            console.log('Método atual:', metodo);
+            console.log('Matriz:', matriz);
+            console.log('Nomes:', nomes);
+
+            // Calcular pesos com o método atual
+            let pesos;
+            if (metodo === 'geomean') {
+                pesos = computeWeightsGeomean(matriz);
+            } else {
+                pesos = computeWeightsEigen(matriz);
+            }
+
+            // Criar ranking
+            const ranking = nomes.map((nome, i) => ({
+                nome,
+                peso: pesos[i]
+            })).sort((a, b) => b.peso - a.peso);
+
+            // Mostrar resultados
+            const divResultados = document.getElementById('resultados-atuais');
+            divResultados.innerHTML = `<h3>Método: ${metodo}</h3>`;
+            ranking.forEach((item, i) => {
+                divResultados.innerHTML += `
+                    <div class="resultado">
+                        ${i + 1}. ${item.nome}: ${item.peso.toFixed(4)}
+                    </div>
+                `;
+            });
+
+            // Comparar com Excel
+            const divComparacao = document.getElementById('comparacao');
+            divComparacao.innerHTML = '<h3>Comparação com Excel</h3>';
+            
+            let totalDiferenca = 0;
+            resultadosExcel.forEach(([nomeExcel, pesoExcel], i) => {
+                const itemAtual = ranking.find(item => item.nome === nomeExcel);
+                if (itemAtual) {
+                    const diferenca = Math.abs(itemAtual.peso - pesoExcel);
+                    totalDiferenca += diferenca;
+                    const classe = diferenca < 0.0001 ? 'correto' : 'diferente';
+                    divComparacao.innerHTML += `
+                        <div class="resultado ${classe}">
+                            ${nomeExcel}: Excel=${pesoExcel.toFixed(4)}, Atual=${itemAtual.peso.toFixed(4)}, Dif=${diferenca.toFixed(6)}
+                        </div>
+                    `;
+                }
+            });
+
+            divComparacao.innerHTML += `<p><strong>Diferença total:</strong> ${totalDiferenca.toFixed(6)}</p>`;
+            divComparacao.innerHTML += `<p><strong>Método recomendado:</strong> ${totalDiferenca < 0.001 ? 'Os cálculos estão corretos!' : 'Verifique o método de cálculo'}</p>`;
+        };
+
+        // Preencher tabela esperada
+        const tbody = document.querySelector('#tabela-esperada tbody');
+        resultadosExcel.forEach(([nome, peso], i) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${nome}</td>
+                    <td>${peso.toFixed(4)}</td>
+                </tr>
+            `;
+        });
+    </script>
+</body>
+</html>

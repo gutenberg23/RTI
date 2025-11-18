@@ -92,6 +92,118 @@ export function ensureMatrix(state) {
   }
 }
 
+function createFractionInput(value, onChange) {
+  const container = document.createElement('div');
+  container.className = 'fraction-input';
+  
+  // Converter valor decimal para fração
+  let numerator = 1, denominator = 1;
+  if (value !== 1) {
+    // Encontrar fração aproximada para o valor
+    const tolerance = 0.001;
+    let bestError = Math.abs(value - 1);
+    
+    // Procurar frações simples entre 1/9 e 9/1
+    for (let n = 1; n <= 9; n++) {
+      for (let d = 1; d <= 9; d++) {
+        const frac = n / d;
+        const error = Math.abs(frac - value);
+        if (error < bestError && error < tolerance) {
+          bestError = error;
+          numerator = n;
+          denominator = d;
+        }
+      }
+    }
+  }
+  
+  // Criar visual de fração
+  const fractionDisplay = document.createElement('div');
+  fractionDisplay.className = 'fraction-display';
+  
+  const numeratorSpan = document.createElement('span');
+  numeratorSpan.className = 'numerator';
+  numeratorSpan.textContent = numerator;
+  
+  const fractionBar = document.createElement('div');
+  fractionBar.className = 'fraction-bar';
+  
+  const denominatorSpan = document.createElement('span');
+  denominatorSpan.className = 'denominator';
+  denominatorSpan.textContent = denominator;
+  
+  fractionDisplay.appendChild(numeratorSpan);
+  fractionDisplay.appendChild(fractionBar);
+  fractionDisplay.appendChild(denominatorSpan);
+  
+  // Criar seletores
+  const selectors = document.createElement('div');
+  selectors.className = 'fraction-selectors';
+  
+  const numeratorSelect = document.createElement('select');
+  numeratorSelect.className = 'numerator-select';
+  for (let i = 1; i <= 9; i++) {
+    const option = document.createElement('option');
+    option.value = i;
+    option.textContent = i;
+    if (i === numerator) option.selected = true;
+    numeratorSelect.appendChild(option);
+  }
+  
+  const denominatorSelect = document.createElement('select');
+  denominatorSelect.className = 'denominator-select';
+  for (let i = 1; i <= 9; i++) {
+    const option = document.createElement('option');
+    option.value = i;
+    option.textContent = i;
+    if (i === denominator) option.selected = true;
+    denominatorSelect.appendChild(option);
+  }
+  
+  selectors.appendChild(numeratorSelect);
+  selectors.appendChild(document.createTextNode('/'));
+  selectors.appendChild(denominatorSelect);
+  
+  // Event listeners
+  const updateFraction = () => {
+    const num = parseInt(numeratorSelect.value);
+    const den = parseInt(denominatorSelect.value);
+    const fractionValue = num / den;
+    
+    numeratorSpan.textContent = num;
+    denominatorSpan.textContent = den;
+    
+    onChange(fractionValue);
+  };
+  
+  numeratorSelect.onchange = updateFraction;
+  denominatorSelect.onchange = updateFraction;
+  
+  // Alternar entre visualização e edição
+  fractionDisplay.onclick = () => {
+    fractionDisplay.style.display = 'none';
+    selectors.style.display = 'flex';
+  };
+  
+  // Ocultar seletores quando clicar fora
+  const hideSelectors = (e) => {
+    if (!container.contains(e.target)) {
+      fractionDisplay.style.display = 'block';
+      selectors.style.display = 'none';
+      document.removeEventListener('click', hideSelectors);
+    }
+  };
+  
+  setTimeout(() => {
+    document.addEventListener('click', hideSelectors);
+  }, 100);
+  
+  container.appendChild(fractionDisplay);
+  container.appendChild(selectors);
+  
+  return container;
+}
+
 function renderGrid(state, A, names) {
   const container = document.getElementById('matrix-container');
   container.innerHTML = '';
@@ -110,17 +222,17 @@ function renderGrid(state, A, names) {
     const th = document.createElement('th'); th.textContent = names[i]; tr.appendChild(th);
     for (let j = 0; j < A.length; j++) {
       const td = document.createElement('td');
-      if (i === j) { td.textContent = '1'; }
+      if (i === j) { 
+        td.textContent = '1'; 
+      }
       else {
-        const input = document.createElement('input'); input.type = 'number'; input.step = '1'; input.min = '1'; input.max = '9';
-        input.value = String(Math.round(A[i][j] * 100) / 100);
-        input.onchange = () => {
-          let v = parseFloat(input.value);
-          if (!SCALE.includes(Math.round(v))) v = Math.min(9, Math.max(1, Math.round(v)));
-          A[i][j] = v; makeReciprocal(A);
-          save(state); renderMatrix(state);
-        };
-        td.appendChild(input);
+        const fractionInput = createFractionInput(A[i][j], (value) => {
+          A[i][j] = value;
+          makeReciprocal(A);
+          save(state);
+          renderMatrix(state);
+        });
+        td.appendChild(fractionInput);
       }
       tr.appendChild(td);
     }
@@ -166,5 +278,75 @@ export function wireHeader(state) {
     input.onchange = () => { const file = input.files[0]; const reader = new FileReader(); reader.onload = () => { try { const s = JSON.parse(reader.result); Object.assign(state, s); save(state); renderTabs(state); renderConfig(state); renderMatrix(state); } catch {} }; reader.readAsText(file); };
     input.click();
   };
+  // Importar CSV (matriz e nomes) para o conjunto e critério ativos
+  document.getElementById('import-csv').onclick = () => {
+    const input = document.createElement('input'); input.type = 'file'; input.accept = '.csv,text/csv';
+    input.onchange = () => {
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = reader.result;
+          const { names, matrix } = parseCSVMatrix(text);
+          const setKey = state.activeSet;
+          const critId = state.activeCriterion;
+          // Atualizar itens e matriz
+          const set = state.sets.find(s => s.key === setKey);
+          if (!set) throw new Error('Conjunto ativo inválido.');
+          set.items = names;
+          state.matrices[setKey] ||= {};
+          state.matrices[setKey][critId] = makeReciprocal(matrix);
+          save(state);
+          renderTabs(state);
+          renderConfig(state);
+          renderMatrix(state);
+          alert('Importação CSV concluída com sucesso!');
+        } catch (e) {
+          alert('Erro ao importar CSV: ' + e.message);
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
   document.getElementById('reset').onclick = () => { const s = defaultState(); Object.assign(state, s); save(state); renderTabs(state); renderConfig(state); renderMatrix(state); };
+}
+
+// Parser de CSV para matriz NxN com nomes na primeira coluna
+function parseCSVMatrix(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+  if (lines.length === 0) throw new Error('Arquivo CSV vazio.');
+  const rows = lines.map(line => line.split(';').map(cell => cell.trim()).filter(c => c.length > 0));
+  const n = rows.length;
+  // Cada linha deve ter n+1 colunas: [nome, v1, v2, ..., vn]
+  rows.forEach((r, idx) => {
+    if (r.length !== n + 1) throw new Error(`Linha ${idx + 1} deve ter ${n + 1} colunas; recebeu ${r.length}.`);
+  });
+  const names = rows.map(r => r[0]);
+  const matrix = new Array(n).fill(0).map(() => new Array(n).fill(1));
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      const raw = rows[i][j + 1];
+      const val = parseFractionOrNumber(raw);
+      if (!isFinite(val) || val <= 0) throw new Error(`Valor inválido na linha ${i + 1}, coluna ${j + 2}: '${raw}'.`);
+      matrix[i][j] = val;
+    }
+  }
+  return { names, matrix };
+}
+
+// Aceita 'a/b', inteiros ou decimais (com vírgula ou ponto)
+function parseFractionOrNumber(str) {
+  const s = String(str).trim();
+  if (s.includes('/')) {
+    const [numStr, denStr] = s.split('/');
+    const num = parseFloat(numStr.replace(',', '.'));
+    const den = parseFloat(denStr.replace(',', '.'));
+    if (!isFinite(num) || !isFinite(den) || den === 0) throw new Error(`Fração inválida: '${str}'.`);
+    return num / den;
+  } else {
+    const num = parseFloat(s.replace(',', '.'));
+    if (!isFinite(num) || num <= 0) throw new Error(`Número inválido: '${str}'.`);
+    return num;
+  }
 }
